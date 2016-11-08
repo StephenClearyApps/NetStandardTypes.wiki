@@ -1,7 +1,7 @@
 Major components:
 
-- Some kind of timer (Function?) that places a `RefreshCatalog` message in the `refresh-catalog` queue.
-- A Function that receives `RefreshCatalog` messages from the `refresh-catalog` queue, and asynchronously enumerates the packages in the NuGet.org catalog:
+- Some kind of timer (Function?) that places a `RefreshCatalogRequest` message in the `refresh-catalog` queue.
+- A Function that receives `RefreshCatalogRequest` messages from the `refresh-catalog` queue, and asynchronously enumerates the packages in the NuGet.org catalog:
   - If the package catalog metadata indicates it is not compatible with `netstandard`, then ignore it and go to the next one.
   - If the package (Id, Version) is already in our `packages` table, then stop.
   - Put an `IndexPackageRequest` message in the `process-package` queue for that (Id, Version).
