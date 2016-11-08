@@ -4,9 +4,9 @@ Major components:
 - A Function that receives `RefreshCatalog` messages from the `refresh-catalog` queue, and asynchronously enumerates the packages in the NuGet.org catalog:
   - If the package catalog metadata indicates it is not compatible with `netstandard`, then ignore it and go to the next one.
   - If the package (Id, Version) is already in our `packages` table, then stop.
-  - Put a `ProcessPackage` message in the `process-package` queue for that (Id, Version).
+  - Put an `IndexPackageRequest` message in the `process-package` queue for that (Id, Version).
   - Upsert the (Id, PreviewFlag) entry in the `Packages` table (writing Version, Processed=false).
-- A Function that receives `ProcessPackage` messages from the `process-package` queue, and does:
+- A Function that receives `IndexPackageRequest` messages from the `process-package` queue, and does:
   - Download the NuGet package.
   - Extract all public types for the various `netstandard` targets.
   - Insert these types into the search index.
