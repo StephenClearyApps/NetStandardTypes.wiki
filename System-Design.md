@@ -1,16 +1,16 @@
 Major components:
 
-- Some kind of timer (Function?) that places a `RefreshCatalog` message in the `RefreshCatalog` queue.
-- A Function that receives `RefreshCatalog` messages from the `RefreshCatalog` queue, and asynchronously enumerates the packages in the NuGet.org catalog:
+- Some kind of timer (Function?) that places a `RefreshCatalog` message in the `refresh-catalog` queue.
+- A Function that receives `RefreshCatalog` messages from the `refresh-catalog` queue, and asynchronously enumerates the packages in the NuGet.org catalog:
   - If the package catalog metadata indicates it is not compatible with `netstandard`, then ignore it and go to the next one.
-  - If the package (Id, Version) is already in our `Packages` table, then stop.
-  - Put a `ProcessPackage` message in the `ProcessPackage` queue for that (Id, Version).
+  - If the package (Id, Version) is already in our `packages` table, then stop.
+  - Put a `ProcessPackage` message in the `process-package` queue for that (Id, Version).
   - Upsert the (Id, PreviewFlag) entry in the `Packages` table (writing Version, Processed=false).
-- A Function that receives `ProcessPackage` messages from the `ProcessPackage` queue, and does:
+- A Function that receives `ProcessPackage` messages from the `process-package` queue, and does:
   - Download the NuGet package.
   - Extract all public types for the various `netstandard` targets.
   - Insert these types into the search index.
-  - Mark the package as processed in the `Packages` table.
+  - Mark the package as processed in the `packages` table.
 - Front-end UI
   - Purely client-side tech; hosted statically in GHPages.
   - React
@@ -19,7 +19,7 @@ Storage requirements:
 
 - The Azure Search index (obviously).
   - This will be expensive to reindex (both for our service and NuGet), so do our absolute best to avoid reindexing.
-- Queues: `RefreshCatalog`, `ProcessPackage`.
+- Queues: `refresh-catalog`, `process-package`.
   - These will almost always be empty.
 - Tables: `Packages`.
   - One row per indexed package (Id, PreviewFlag), so not very big.
